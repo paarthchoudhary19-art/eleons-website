@@ -23,3 +23,5 @@ table.data{border-collapse:collapse;width:100%;margin:20px 0}.data th,.data td{t
 footer{border-top:1px solid var(--line);padding:24px 18px;color:var(--mute);font-size:.88rem;text-align:center}footer p{max-width:70ch;margin:6px auto}
 @media(max-width:720px){.hero,.profile{grid-template-columns:1fr}.profile .art,.profile img{max-width:180px}.menu{display:block}.top nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;padding:14px 18px;background:var(--bg);border-bottom:1px solid var(--line)}.top nav.open{display:flex}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+
+[hidden]{display:none!important}
