@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-const R = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const site = R('data/site.json'), eleons = R('data/eleons.json'), codes = R('data/codes.json'), news = R('data/news.json');
+const R = p => {
+  if (!fs.existsSync(p)) { console.error(`Missing file: ${p}. Upload it to the root of your GitHub repository.`); process.exit(1); }
+  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { console.error(`${p} has a typo (often a missing comma, quote or bracket): ${e.message}`); process.exit(1); }
+};
+const site = R('site.json'), eleons = R('eleons.json'), codes = R('codes.json'), news = R('news.json');
 const out = 'dist';
 fs.rmSync(out, { recursive: true, force: true });
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -64,10 +67,13 @@ page('/news/', `Eleons News & Updates | ${site.name}`, 'Eleons announcements and
 page('/about/', `About ${site.name}`, 'About this independent fan-made Eleons website.', `<h1>About</h1><p>${esc(site.name)} is an independent fan-made project. It is not affiliated with, endorsed by, or operated by Eleon Co or Roblox. We label every fact as Confirmed, Unconfirmed or Needs testing and link our sources.</p>`);
 
 // Join (not indexed)
-page('/join/', `Join our Discord | ${site.name}`, 'Join the community Discord.', hasInvite ? `<h1>Taking you to Discord...</h1><p><a class="btn" href="${esc(site.discord)}">Open Discord</a></p><meta http-equiv="refresh" content="1;url=${esc(site.discord)}">` : `<h1>Discord link coming soon</h1><p>Set your invite in data/site.json.</p>`, null, true);
+page('/join/', `Join our Discord | ${site.name}`, 'Join the community Discord.', hasInvite ? `<h1>Taking you to Discord...</h1><p><a class="btn" href="${esc(site.discord)}">Open Discord</a></p><meta http-equiv="refresh" content="1;url=${esc(site.discord)}">` : `<h1>Discord link coming soon</h1><p>Set your invite in site.json.</p>`, null, true);
 
 write('404.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/style.css"><main><h1>Page not found</h1><p><a href="/">Back to home</a></p></main>`);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${site.url}${u}</loc></url>`).join('')}</urlset>`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /join/\nSitemap: ${site.url}/sitemap.xml\n`);
-fs.cpSync('assets', path.join(out, 'assets'), { recursive: true });
+for (const f of ['style.css', 'site.js']) {
+  if (!fs.existsSync(f)) { console.error(`Missing file: ${f}. Upload it to the root of your GitHub repository.`); process.exit(1); }
+  write('assets/' + f, fs.readFileSync(f));
+}
 console.log(`Built ${urls.length} pages into ${out}/`);
