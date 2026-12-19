@@ -58,3 +58,5 @@ if (fs.existsSync(css)) {
   fs.appendFileSync(css, '\n/* Polished fallback artwork sizing */\n.profile .art{width:160px;max-width:160px;aspect-ratio:1;font-size:2rem}.profile img{max-width:180px;max-height:180px;object-fit:contain}.artwork-pending-note{display:inline-block;padding:8px 12px;margin:8px 0;background:var(--panel,#161b24);border:1px dashed var(--line,#394150);border-radius:8px;color:var(--mute,#98a2b3);font-size:.85rem}\n');
 }
 console.log(`Added ${entries.length} unverified community-reported Eleon entries and cleaned Morswirl/Morsplit artwork fallbacks.`);
+
+// Build hook version 2.
