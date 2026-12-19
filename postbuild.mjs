@@ -20,23 +20,33 @@ const imageSlugs = new Set([
   'heirite','boogihop','rootitan'
 ]);
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const dexPath = path.join(root, 'eleondex', 'index.html');
 
-if (fs.existsSync(dexPath)) {
-  let html = fs.readFileSync(dexPath, 'utf8');
-  html = html.replace(/<section id="community-revealed-eleons">[\s\S]*?<\/section>/i, '');
-  for (const name of candidates) {
-    const s = slug(name);
-    if (imageSlugs.has(s)) continue;
-    const card = new RegExp('<a[^>]*' + s + '[^>]*>[\\s\\S]*?<\\/a>', 'gi');
-    html = html.replace(card, '');
+function walk(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(file);
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) {
+      let html = fs.readFileSync(file, 'utf8');
+      html = html.replace(/<section id="community-revealed-eleons">[\s\S]*?<\/section>/i, '');
+      // Remove every linked card/mention for creatures without artwork, including Morswirl and Morsplit.
+      for (const name of candidates) {
+        const s = slug(name);
+        if (imageSlugs.has(s)) continue;
+        const link = new RegExp('<a\\b(?=[^>]*(?:href=["\\'][^"\\']*' + s + '[^"\\']*["\\']|>))[^>]*>[\\s\\S]*?<\\/a>', 'gi');
+        html = html.replace(link, '');
+      }
+      html = html.replace(/<a\\b[^>]*href=["'][^"']*morswirl[^"']*["'][^>]*>[\\s\\S]*?<\\/a>/gi, '');
+      html = html.replace(/<a\\b[^>]*href=["'][^"']*morsplit[^"']*["'][^>]*>[\\s\\S]*?<\\/a>/gi, '');
+      fs.writeFileSync(file, html);
+    }
   }
-  fs.writeFileSync(dexPath, html);
 }
 
+walk(root);
 for (const name of candidates) {
   const s = slug(name);
   if (imageSlugs.has(s)) continue;
   fs.rmSync(path.join(root, 'eleondex', s), { recursive: true, force: true });
 }
-console.log('Kept only Eleons with local artwork; removed text-only cards and pages.');
+console.log('Removed no-artwork Eleons and their links throughout the built site.');
