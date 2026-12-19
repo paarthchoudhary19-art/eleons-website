@@ -18,18 +18,14 @@ const dexPath = path.join(root, 'eleondex', 'index.html');
 if (fs.existsSync(dexPath)) {
   let html = fs.readFileSync(dexPath, 'utf8');
   html = html.replace(/<section id="community-revealed-eleons">[\s\S]*?<\/section>/i, '');
-  for (const name of ['Morswirl', 'Morsplit']) {
-    const s = slug(name);
-    const card = new RegExp('<a\\b[^>]*href=["\\'][^"\\']*' + s + '[^"\\']*["\\'][^>]*>[\\s\\S]*?<\\/a>', 'gi');
-    html = html.replace(card, '');
-    const listItem = new RegExp('<li\\b[^>]*>[\\s\\S]*?' + name + '[\\s\\S]*?<\\/li>', 'gi');
-    html = html.replace(listItem, '');
-  }
+  html = html.replace(/<a[^>]*morswirl[^>]*>[\s\S]*?<\/a>/gi, '');
+  html = html.replace(/<a[^>]*morsplit[^>]*>[\s\S]*?<\/a>/gi, '');
+  html = html.replace(/<li[^>]*>[\s\S]*?Morswirl[\s\S]*?<\/li>/gi, '');
+  html = html.replace(/<li[^>]*>[\s\S]*?Morsplit[\s\S]*?<\/li>/gi, '');
   fs.writeFileSync(dexPath, html);
 }
 
 for (const name of [...invented, 'Morswirl', 'Morsplit']) {
   fs.rmSync(path.join(root, 'eleondex', slug(name)), { recursive: true, force: true });
 }
-
-console.log('Removed image-less placeholder entries and Morswirl/Morsplit. No text-only Eleons are generated.');
+console.log('Removed image-less placeholders and Morswirl/Morsplit.');
