@@ -30,8 +30,6 @@ if (fs.existsSync(dexPath)) {
     if (imageSlugs.has(s)) continue;
     const card = new RegExp('<a[^>]*' + s + '[^>]*>[\\s\\S]*?<\\/a>', 'gi');
     html = html.replace(card, '');
-    const listItem = new RegExp('<li[^>]*>[\\s\\S]*?' + name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&') + '[\\s\\S]*?<\\/li>', 'gi');
-    html = html.replace(listItem, '');
   }
   fs.writeFileSync(dexPath, html);
 }
